@@ -1,0 +1,17 @@
+{
+  "mode": "label_consistency_ONLY",
+  "images": {
+    "train": 24,
+    "val": 8,
+    "test": 8
+  },
+  "intersections_to_24_gt": {
+    "n": 960,
+    "rmse_px": 3.4952993501604146e-05,
+    "median_px": 1.6618726542259236e-05,
+    "p95_px": 7.560387522476978e-05,
+    "within_2px": 1.0,
+    "within_5px": 1.0
+  },
+  "max_px": 0.00014407434392158845
+}

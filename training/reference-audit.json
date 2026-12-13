@@ -1,0 +1,62 @@
+{
+  "splits": {
+    "train": {
+      "positive": 1920,
+      "negative": 192,
+      "occluded_images": 326,
+      "masked_keypoints": 506,
+      "instances": 48000
+    },
+    "val": {
+      "positive": 240,
+      "negative": 24,
+      "occluded_images": 0,
+      "masked_keypoints": 0,
+      "instances": 6000
+    },
+    "test": {
+      "positive": 240,
+      "negative": 24,
+      "occluded_images": 0,
+      "masked_keypoints": 0,
+      "instances": 6000
+    }
+  },
+  "images": 2640,
+  "instances": 60000,
+  "keypoint_slots": 1260000,
+  "keypoints_supervised": 1259494,
+  "ratio_range": [
+    1.67814,
+    10.3233
+  ],
+  "minor_range_px": [
+    9.3487,
+    110.228
+  ],
+  "illumination": {
+    "none": 855,
+    "glare": 711,
+    "shadow": 1074
+  },
+  "bin_edges": [
+    2.0,
+    3.0,
+    4.0,
+    5.0,
+    6.0,
+    7.0,
+    8.5
+  ],
+  "central_code_per_bin": [
+    400,
+    400,
+    400,
+    400,
+    400,
+    400
+  ],
+  "max_keypoint_check_px": 9.431904853752484e-07,
+  "max_bbox_check_px": 0.0008629359107175105,
+  "max_H_label_consistency_px": 0.00023365593384822565
+}

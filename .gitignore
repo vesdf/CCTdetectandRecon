@@ -31,3 +31,17 @@ __pycache__/
 /surfaces/*.png
 /angles/preview/
 .ruff_cache/
+
+# Reproducible training data and local experiments
+/training/data/
+/training/roi*/
+/training/runs*/
+/training/smoke/
+/pose40/data/
+/pose40/roi*/
+/pose40/runs*/
+/single/inputs/
+/single/results/index.html
+**/.config/
+*.pt
+*.cache

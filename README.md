@@ -6,6 +6,14 @@
 
 ![四块板面及其三维位置](docs/boards.png)
 
+## 训练与单码实验
+
+- [两阶段 YOLO11-Pose](training/README.md) 提供 2,640 张合成图的生成与校验、12,000 张单码裁块、训练和测试。直接上传 [Colab 笔记本](training/CCT-Expanded-Colab.ipynb) 或在有 CUDA 的环境中进入 training 并运行 `python pipeline.py`。原图与训练权重不纳入 Git。
+- [单个 CCT 的单应矩阵实验](single/README.md) 使用中央码的 20 个交点外推其他 24 个圆心。
+- [原 40 张图的对照实验](pose40/README.md) 提供标签转换程序与 CPU 短训记录。
+
+Windows 可用 `Sync-CCT.ps1` 同步到当前用户的 `Desktop\CCT`。脚本只克隆到空目录或快进更新同一仓库的干净 main 分支。用 VS Code 打开 `CCT.code-workspace` 即可从项目根目录工作。
+
 ## 快速复现
 
 在项目根目录运行。验证环境为 Linux、Python 3.12、Node.js 24、Chromium 和 Blender 4.3。使用 Node.js 22.12 或更新版本。安装 Blender 并将命令加入 PATH，或设置环境变量 `BLENDER` 指向可执行文件。只做检测和三角化可跳过 Blender。

@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<title>用一个 CCT 外推其余 24 个圆心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#193044;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.3vw,31px);letter-spacing:-.7px;line-height:1.35;margin-bottom:8px}h2{font-size:17px}p,small{font-size:14px;color:#526678}
+.row,header,.links,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}.links,nav{justify-content:flex-start}
+section{border-radius:14px;border:1px solid #d9e3e8;background:white;margin-top:19px;overflow:hidden}.pad{padding:17px 21px}
+button,select,a{border-radius:7px;border:1px solid #c4d1d8;background:white;text-decoration:none;cursor:pointer;color:#174053;padding:7px 11px;font:14px system-ui}a.primary,button.sel{background:#115962;color:white;border-color:#115962}button:hover,select:hover,a:hover{border-color:#1b8f94}a.primary:hover{background:#0c4851}
+.intro{margin-top:17px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:10px 11px;border-bottom:1px solid #e4ebee}th{font-weight:500;font-size:13px;color:#4d6373}tr:last-child td{border:0}td:first-child,th:first-child{text-align:left}tr.main{background:#e9f6f4;color:#00635d;font-weight:600}
+.panel{display:grid;grid-template-columns:1.05fr 1fr;gap:28px}canvas{display:block;width:100%;height:174px;background:#eff3f6;border-radius:9px;margin:10px 0}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:13px 0 12px}#grid button{border:2px solid transparent;border-radius:8px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.55;font-size:13px}#grid button b{font-size:20px;font-weight:650}#grid button.active{border-color:#183a50}#grid .anchor{background:#125a64;color:white}#grid button:hover{border-color:#617c8b}.bands{border-top:1px solid #dfebef;background:#f8fafb;padding:12px 21px}#stats{font-size:14px}
+.eyebrow{font-size:12px;letter-spacing:.15em;font-weight:650;color:#00766e;margin-bottom:7px}#frames{min-width:173px}.hot{color:#ad441d}.teal{color:#08796f}.note{margin:15px 0}strong{font-weight:650}.border{border-top:1px solid #dce5e9}
+@media(max-width:800px){main{padding:17px 12px 30px}.pad,.bands{padding:14px}.panel{grid-template-columns:1fr;gap:16px}#grid button b{font-size:17px}#grid button{padding:5px 2px;font-size:12px}#grid{gap:4px}canvas{height:142px}td,th{padding:8px}nav{gap:5px}nav button{font-size:13px;padding:7px 9px}.row{gap:8px}h2{font-size:16px}.links{margin-top:4px}}
+</style>
+<main>
+<header><div><div class="eyebrow">CCT　/　单标志点定位实验</div><h1>用 25 号码预测其余 24 个圆心</h1><p>40 张原图　·　960 个待测点　·　每张单独求解 H　·　未使用相机参数或 AprilTag</p></div>
+<div class="links"><a id="csv" href="errors.csv" download>逐点 CSV</a><a id="zip" class="primary" href="/download/CCT-Single.zip" download>下载实验包 ↓</a></div></header>
+<section class="pad"><h2>全部图像的定位误差</h2><div class="scroll"><table><thead><tr><th>方法</th><th>中位数</th><th>RMSE</th><th>95 分位</th><th>最大值</th><th>小于 5 px</th><th>全部 24 点小于 5 px</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="intro">前两行只使用 25 号码的 20 个交点。第三行固定 H，在其他 24 个标记附近读取黑色圆心区域。所有误差均为相对于物理圆心投影的欧氏距离，单位为原图像素。</p></section>
+<section>
+<div class="row pad"><nav><button data-m="initial">初次拟合</button><button data-m="direct" class="sel">交点细化后外推</button><button data-m="local">外推后局部搜索</button></nav>
+<div class="links"><button id="prev" aria-label="上一张">‹</button><select id="frames" aria-label="选择机位"></select><button id="next" aria-label="下一张">›</button><button id="worst">最大误差</button></div></div>
+<div class="row bands"><span id="stats"></span><span id="r"></span></div>
+<div class="panel pad">
+<div><div class="row"><h2>25 号码的 20 个交点</h2><small>橙色外圈 · 蓝色内圈</small></div><canvas id="src"></canvas>
+<div class="row"><h2 id="code"></h2><small><span class="teal">＋ 真值</span>　<span class="hot">○ 预测</span></small></div><canvas id="tgt"></canvas>
+<p id="offset"></p></div>
+<div><div class="row"><h2>板面误差分布</h2><select id="mode" aria-label="误差类型"><option value="frame">当前图像 · px</option><option value="all">全部图像 · RMSE</option></select></div><div id="grid"></div>
+<p>按设计板面排布。点击编号查看原图局部。中心格是拟合基准，不计入其余 24 点的误差。颜色越深，误差越大。</p></div>
+</div></section>
+<section class="pad"><h2>按中央标记长短轴比分组</h2><div class="scroll"><table><thead><tr><th>组别</th><th>圆心数</th><th>初次拟合 RMSE</th><th>交点细化 RMSE</th><th>局部找黑心 RMSE</th></tr></thead><tbody id="binned"></tbody></table></div>
+<p class="intro">中央 ID 25 的位置和朝向由原图匹配得到。先把其余区域置白，再从基准码重新测量交点。每幅图只保留基准码与使用整图得到的预测相同。真值仅在评分和绘图阶段读取。</p>
+<p class="note">交点是扇区分割线的中心线与编码环两条边界中线的交点，由相对的径向线与椭圆拟合后相交得到。细化只调整本码的线和椭圆，没有用其他圆心修正 H。板上行列间距及标记设计尺寸已知。</p>
+<p>本实验为同一理想合成场景，40 张图的其余标记均可见。遮挡、反光、模糊或噪声条件下，局部搜索可能失败。图示的原图局部按窗口比例等比缩放，误差数值未缩放。</p></section></main>
+<script>
+const D=@@DATA@@,v=D.views,S=D.summary,ids=D.ids,$=s=>document.getElementById(s),name={initial:'初次交点拟合',direct:'交点细化后外推',local:'局部搜索黑心'},fmt=(x,n=3)=>x.toFixed(n);
+let m='direct',i=39,j=0,photo=null;
+const online=location.protocol.startsWith('http')&&location.pathname.startsWith('/single/')
+if(!online)$('zip').hidden=true
+const err=(f,k,d)=>Math.hypot(f[k][d][0]-f.gt[d][0],f[k][d][1]-f.gt[d][1]),rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)
+function cells(a,c=''){return '<tr class="'+c+'">'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>'}
+for(const k in name){let a=S[k];$('rows').innerHTML+=cells([name[k],fmt(a.med),fmt(a.rmse),fmt(a.p95),fmt(a.max),a.lt5+' / 960',a.full_views_below['5']+' / 40'],k==='direct'?'main':'')}
+for(const g of [0,3,4,5,6,8]){
+ const q=v.filter(t=>g?t.group==='Ratio'&&Math.round(t.ratio)===g:t.group==='Level')
+ $('binned').innerHTML+=cells([g?'轴比 '+g+'∶1':'固定半径',24*q.length,...Object.keys(name).map(k=>fmt(rms(q.flatMap(t=>ids.map((id,n)=>err(t,k,n))))))])}
+v.forEach((t,n)=>$('frames').add(new Option((t.group==='Ratio'?'轴比组':'等高组')+' · '+t.file.slice(5,7),n)))
+function draw(canvas,origin,points,kind){
+ let w=canvas.clientWidth,h=canvas.clientHeight,res=window.devicePixelRatio||1
+ canvas.width=w*res;canvas.height=h*res;let c=canvas.getContext('2d');c.scale(res,res)
+ if(!photo)return
+ const span=kind==='src'?1.38:0.87
+ let dx=Math.max(...points.map(p=>Math.abs(p[0]-origin[0]))),dy=Math.max(...points.map(p=>Math.abs(p[1]-origin[1])))
+ let s=Math.min(w/(2*span*dx),h/(2*span*dy),7.5)
+ const px=p=>[(p[0]-origin[0])*s+w/2,(p[1]-origin[1])*s+h/2]
+ c.drawImage(photo,w/2-origin[0]*s,h/2-origin[1]*s,photo.width*s,photo.height*s)
+ if(kind==='src'){points.forEach((p,n)=>{c.beginPath();c.arc(...px(p),3.4,0,Math.PI*2);c.fillStyle=n<10?'#189dea':'#ff8225';c.fill();c.lineWidth=1;c.strokeStyle='white';c.stroke()})}
+ else{
+ const [x,y]=px(v[i][m][j]),[a,b]=px(origin)
+ c.lineWidth=2.4;c.strokeStyle='#fc682d';c.beginPath();c.arc(x,y,6.7,0,Math.PI*2);c.stroke()
+ c.lineWidth=2.2;c.strokeStyle='#00e6ba';c.beginPath();c.moveTo(a-6,b);c.lineTo(a+6,b);c.moveTo(a,b-6);c.lineTo(a,b+6);c.stroke()
+ }}
+function paint(){
+ const f=v[i],p=f[m][j],g=f.gt[j],pts=m==='initial'?f.initial_points:f.points
+ draw($('src'),f.center,pts,'src')
+ draw($('tgt'),g,f.points.map(t=>[g[0]+t[0]-f.center[0],g[1]+t[1]-f.center[1]]),'tgt')
+ $('code').textContent='ID '+ids[j]+'　误差 '+fmt(err(f,m,j))+' px'
+ $('offset').textContent='横向偏差 '+fmt(p[0]-g[0])+' px　纵向偏差 '+fmt(p[1]-g[1])+' px'
+}
+function display(){
+ const f=v[i],all=$('mode').value==='all',a=ids.map((id,n)=>err(f,m,n)),values=all?ids.map((id,n)=>rms(v.map(t=>err(t,m,n)))):a
+ $('stats').textContent='本张 24 点　RMSE '+fmt(rms(a))+' px　最大 '+fmt(Math.max(...a))+' px　小于 5 px 共 '+a.filter(x=>x<5).length+' 个'
+ $('r').textContent='基准轴比 '+fmt(f.ratio,2)+'∶1'
+ $('grid').replaceChildren()
+ for(let k=0;k<25;k++){
+ let n=k<12?k:k-1,b=document.createElement('button')
+ if(k===12){b.disabled=true;b.className='anchor';b.innerHTML='ID 25<b>基准</b>'}
+ else{
+ let val=values[n],t=Math.min(1,Math.sqrt(val/(m==='local'?.10:12)))
+ b.innerHTML='ID '+ids[n]+'<b>'+fmt(val,m==='local'?3:2)+'</b>'
+ b.style.backgroundColor='hsl('+(32-t*17)+' 84% '+(97-t*48)+'%)'
+ b.style.color=t>.74?'white':'#4b2b20'
+ b.className=j===n?'active':'';b.onclick=()=>{j=n;display()}
+ }
+ $('grid').append(b)
+ }
+ document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',b.dataset.m===m))
+ paint()
+}
+function select(n){
+ i=(n+40)%40;$('frames').value=i;photo=null;display()
+ const f=v[i],img=new Image()
+ img.onload=()=>{if(f===v[i]){photo=img;paint()}}
+ img.onerror=()=>{if(f===v[i])$('offset').textContent='请保持实验包目录结构，以载入原图。'}
+ img.src=online?'/'+f.group.toLowerCase()+'/full/'+f.file:'../inputs/'+f.group+'/images/'+f.file
+}
+$('mode').onchange=display;$('frames').onchange=e=>select(+e.target.value);$('prev').onclick=()=>select(i-1);$('next').onclick=()=>select(i+1)
+$('worst').onclick=()=>{let [g,f,id]=S[m].worst;j=ids.indexOf(id);$('mode').value='frame';select(v.findIndex(t=>t.file===f&&t.group===g))}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{m=b.dataset.m;display()})
+window.onresize=paint;select(39)
+</script></html>

@@ -1,0 +1,4 @@
+{
+  "folders": [{ "name": "CCT", "path": "." }],
+  "settings": { "terminal.integrated.cwd": "${workspaceFolder}" }
+}
