@@ -1,0 +1,13 @@
+{
+  "name": "cct-3d-reconstruction",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {"test": "node --test tests/codebook.test.cjs"},
+  "dependencies": {
+    "esbuild":"0.25.10",
+    "playwright":"1.62.1",
+    "sharp":"0.35.5",
+    "three":"0.180.0"
+  }
+}

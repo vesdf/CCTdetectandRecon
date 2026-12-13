@@ -1,0 +1,42 @@
+<style>
+#layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,310px);gap:28px}
+#model{width:100%;aspect-ratio:1.5;cursor:grab;touch-action:pan-y;border-radius:14px;overflow:hidden;background:#f1f6fa;user-select:none}
+#model:active{cursor:grabbing}#model svg{display:block;width:100%;height:auto;pointer-events:none}
+aside{align-self:center;display:grid;gap:22px}#degree{font-weight:570;font-size:26px;display:block;font-variant-numeric:tabular-nums}input{accent-color:#125672}
+input[type=range]{display:block;width:100%;margin:16px 0 7px}
+label{font-size:14px;display:flex;gap:6px;align-items:center}select{padding:9px;flex-grow:1;border:1px solid #ced9e3;border-radius:8px;font-size:14px;color:#23495c;background:white}
+#tip{min-height:70px}
+@media(max-width:900px){#layout{grid-template-columns:auto;gap:16px}aside{gap:14px}#tip{min-height:40px}}
+</style>
+<header><div><h1>水平环绕 · 360°</h1><p>左右拖动模型或滑块旋转视角。相机与小板中心等高，镜头保持水平。</p></div></header>
+<div id="layout"><div id="model"></div>
+<aside><div><output id="degree"></output><input id="angle" aria-label="方位角" type="range" min="0" max="359" step="1" value="18"></div>
+<label>单块小板<select id="which"><option value="-1">随视角切换</option><option value="0">A 板 · 0–8</option><option value="1">B 板 · 9–17</option></select></label>
+<label><input id="cut" type="checkbox">绕到大板背面时隐藏大板</label>
+<p id="tip"></p>
+<div class="actions"><a id="save" class="btn main" download>保存当前视角 SVG</a><button class="ctrl" id="reset">复位</button></div>
+</aside></div></main>
+<script src="/orbit/scene.js"></script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),model=el('model'),ang=el('angle'),select=el('which'),hide=el('cut'),btn=el('save')
+let previous,scheduled=false,init=null
+function refresh(){
+ scheduled=false
+ const az=Number(ang.value),scene=render(-az,0,2.7,Number(select.value),hide.checked)
+ model.innerHTML=scene.svg
+ el('degree').textContent=az+'°'
+ el('tip').textContent=scene.dirToBig<=0?(hide.checked?'此处已隐藏背向镜头的大板。':'此处可见大板背面，部分标记会被遮挡。勾选上方选项可查看底板。'):scene.minv<=0?'此处可见小板背面。继续旋转可查看小板编码。':'此视角仅保留一块小板。方位角从底板前方起，沿顺时针方向增加。'
+ if(previous)URL.revokeObjectURL(previous)
+ previous=URL.createObjectURL(new Blob([scene.svg],{type:'image/svg+xml;charset=utf-8'}))
+ btn.href=previous;btn.download='CCT-'+az+'deg.svg'
+}
+function queue(){if(!scheduled){scheduled=true;requestAnimationFrame(refresh)}}
+ang.oninput=queue;select.onchange=queue;hide.onchange=queue
+el('reset').onclick=()=>{ang.value=18;hide.checked=false;select.value=-1;queue()}
+model.onpointerdown=e=>{init=[e.clientX,+ang.value];model.setPointerCapture(e.pointerId)}
+model.onpointermove=e=>{if(!init)return;ang.value=(Math.round(init[1]+(e.clientX-init[0])*360/model.clientWidth)+3600)%360;queue()}
+model.onlostpointercapture=()=>init=null
+refresh()
+})()
+</script></body></html>

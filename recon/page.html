@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CCT 圆心检测与三维重建</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152837;background:#f5f7f9;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:32px 24px 45px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}h1,h2,p{margin:0}h1{font-size:clamp(24px,3.2vw,32px);letter-spacing:-1px}h2{font-size:18px}p,footer{color:#516777;font-size:14px}a,button,select{font:inherit;border:1px solid #cfdae1;background:white;color:#154256;text-decoration:none;padding:6px 13px;border-radius:8px;cursor:pointer}a:hover,button:hover{border-color:#0b7880}a{background:#123c50;color:white;padding:9px 16px}section{border-radius:16px;background:white;border:1px solid #d8e2e8;margin:22px 0;overflow:hidden}.pad,.row,footer{padding:16px 22px}.row,footer{font-size:14px}footer{border-top:1px solid #e3eaef}input{accent-color:#008681}label,.key{display:flex;align-items:center;gap:5px}.key{gap:18px;flex-wrap:wrap}.key span,.legend{display:flex;gap:6px;align-items:center}i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c)}canvas{width:100%;display:block}#world{height:clamp(300px,46vw,525px);cursor:grab;touch-action:none;background:radial-gradient(#fff,#f7f9fb)}#world:active{cursor:grabbing}#chip{height:235px;background:#f2f6f8}.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding-top:22px}.grid div{border-left:2px solid #0a9290;padding-left:14px}.grid strong{display:block;line-height:1.3;color:#17364c;font-size:23px}.grid span{font-size:13px;color:#557081}small{font-size:13px;color:#546976}.right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.info{color:#006e72;font-weight:600}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}td,th{border-bottom:1px solid #e6edf0;padding:8px 5px}td:first-child,th:first-child{text-align:left}td:last-child{color:#007770;font-weight:600}details{padding:20px 0 8px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}select{min-width:85px}
+@media(max-width:680px){main{padding:16px 12px 28px}.row,footer,.pad{padding:13px}.grid{grid-template-columns:1fr 1fr}.grid strong{font-size:20px}.key{gap:8px;font-size:12px}#chip{height:186px}table{font-size:12px}.tools{gap:6px}td,th{padding:6px 2px}}
+</style>
+<main>
+<header><div><h1>CCT 圆心检测与三维重建</h1><p>40 张合成图像 · 25 个圆心 · 以 AprilTag 大板边长 H 为尺度</p></div><a id="dl" href="/download/CCT-Reconstruction.zip" download>下载坐标、点云和代码 ↓</a></header>
+<div class="grid"><div><strong>@@COUNT@@</strong><span>编码正确且误差小于 1 px</span></div><div><strong>@@ERR@@</strong><span>圆心投影定位 RMSE</span></div><div><strong>@@REPROJ@@</strong><span>三维点重投影 RMSE</span></div><div><strong>@@ANGLE@@</strong><span>两小板内夹角</span></div></div>
+<section>
+<div class="row"><div class="key"><span><i style="--c:#038982"></i>CCT 圆心</span><span><i style="--c:#d67931"></i>ArUco 角点</span><span><i style="--c:#6683c7"></i>AprilTag 参考板</span></div><div class="tools"><label><input type="checkbox" id="label" checked>编号</label><label><input type="checkbox" id="cams">40 个机位</label><button id="reset">复位</button></div></div>
+<canvas id="world" aria-label="可拖动的稀疏三维重建图"></canvas>
+<footer><span>拖动旋转，点选圆心查看坐标。两块小板分别由各自的 20 个视图重建。</span><span class="info" id="xyz"></span></footer>
+</section>
+<section>
+<div class="row"><div><h2>同一个圆码，两个中心</h2><p>轴比组第 2 张 · 选取原图中的局部区域放大</p></div><div class="right"><div class="key"><span><i style="--c:#ed7551"></i>椭圆中心</span><span><i style="--c:#00bda9"></i>校正后圆心</span></div><select id="pick" aria-label="圆码编号"></select></div></div>
+<canvas id="chip" aria-label="单个圆码的局部放大图"></canvas>
+<footer><div id="difference" class="info"></div><span id="error"></span></footer>
+</section>
+<section class="pad"><h2>透视校正对定位精度的影响</h2>
+<p>按每个圆码的真实长短轴比分组，误差相对于物理圆心的真实投影计算。每一档包含下界，不包含上界。</p>
+<table><thead><tr><th>长轴 / 短轴</th><th>观测数</th><th>短轴中位数</th><th>校正前 RMSE</th><th>校正后 RMSE</th></tr></thead><tbody>@@BINS@@</tbody></table>
+<details open><summary>如何解读</summary>
+<p>轴比越大，短轴通常越短，覆盖的像素越少，校正后的定位误差也有上升趋势。校正前的偏差还受距离、焦距和图像位置影响，不能仅凭轴比预测。本实验使用同一无畸变、无噪声合成场景，未经独立实拍验证。</p>
+<p>相机内参、参考板布局、底板与大板垂直的关系以及 CCT 标称半径为已知量。先从圆心黑点和外圈估计图像二次曲线，再用底板平面的消失线校正圆心。三角化自由求解 X、Y、Z，未将 Z 固定为零。25 个点的三维位置 RMSE 为 @@XYZ@@。</p>
+<p>蓝色参考板几何已知，橙色方框由三角化角点和版面比例拟合，浅绿色覆盖范围由圆心格距推算。支架、板厚和实际底板边缘未重建。</p>
+</details>
+</section>
+</main>
+<script>
+const S=@@SCENE@@,D=@@DOTS@@,$=id=>document.getElementById(id),world=$('world'),chip=$('chip'),pick=$('pick'),photo=new Image();
+if(location.protocol==='file:')$('dl').style.display='none'
+let yaw=.34,tilt=.47,selected=41,hits=[]
+function setup(el){
+ let w=el.clientWidth,h=el.clientHeight,d=Math.min(window.devicePixelRatio||1,3);el.width=w*d;el.height=h*d;let c=el.getContext('2d');c.scale(d,d);return {c,w,h}
+}
+function draw(){
+ const {c,w,h}=setup(world),on=$('cams').checked,L=$('label').checked
+ const cs=Math.cos(yaw),sn=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt)
+ function xy([x,y,z]){return [x*cs-y*sn,-(x*sn+y*cs)*st-z*ct]}
+ let v=[...S.large,...S.estimated_grid_extent,...S.plates.flatMap(q=>q.corners)]
+ if(on)v.push(...S.cameras.map(i=>i.center))
+ let pts=v.map(xy),lo=[0,1].map(j=>Math.min(...pts.map(a=>a[j]))),hi=[0,1].map(j=>Math.max(...pts.map(a=>a[j])))
+ let scale=Math.min((w-46)/(hi[0]-lo[0]),(h-48)/(hi[1]-lo[1]))
+ function screen(p){let [x,y]=xy(p);return [w/2+scale*(x-(lo[0]+hi[0])/2),h/2+scale*(y-(lo[1]+hi[1])/2)]}
+ function line(a,col,fill='',weight=1){c.beginPath();a.map(screen).forEach(([x,y],i)=>{if(i)c.lineTo(x,y);else c.moveTo(x,y)});if(fill){c.closePath();c.fillStyle=fill;c.fill()}c.lineWidth=weight;c.strokeStyle=col;c.stroke()}
+ function dot(p,r,col,outline=''){c.beginPath();c.arc(...screen(p),r,0,2*Math.PI);c.fillStyle=col;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=1.5;c.stroke()}}
+ line(S.large,'#91aad4','#7196d414',1.5)
+ line(S.estimated_grid_extent,'#8bc9c4','#57baaa10')
+ for(const m of S.april){line(m,'#7193c4','#7399d113');m.forEach(q=>dot(q,on?1:1.8,'#688aba'))}
+ for(const plate of S.plates)line(plate.corners,'#d77c38','#f3964816',1.5)
+ for(const m of S.aruco){line(m,'#d87c36','#f6944729');m.forEach(q=>dot(q,on?1:1.9,'#da7128'))}
+ if(on)for(let i of S.cameras){let tip=i.center.map((v,j)=>v+i.R[2][j]*.16);let color=i.image.startsWith('Ratio')?'#8958c9':'#344e63';line([i.center,tip],color,'',1.6);dot(i.center,3.4,color,'white')}
+ let a=S.cct.map(m=>[m.x_H,m.y_H,m.z_H]);hits=[]
+ for(let i=0;i<5;i++){line(a.slice(i*5,i*5+5),'#93c9c9');line(a.filter((v,j)=>j%5===i),'#93c9c9')}
+ a.forEach((p,i)=>{
+ let id=S.cct[i].id,[x,y]=screen(p),chosen=selected===id,r=on?3:(w<520?4:5.5)
+ hits.push({x,y,id})
+ if(chosen)dot(p,r+6,'#00af983c')
+ dot(p,r,chosen?'#003f46':'#088c85','white')
+ if((L&&!on&&scale>150)||chosen){c.font='600 '+(w<550?10:12)+'px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#f8fbfc';c.strokeText(id,x,y-r-4);c.fillStyle='#15535a';c.fillText(id,x,y-r-4)}
+ if(chosen)$('xyz').textContent='ID '+id+'  ·  ( '+p.map(n=>n.toFixed(6)).join(', ')+' ) H'
+ })
+}
+function inspect(){
+ if(!photo.naturalWidth)return
+ const {c,w,h}=setup(chip),m=D.find(d=>d.id===selected)
+ const s=Math.min((w-28)/335,(h-20)/(m.true_minor_px*1.28)),x=w/2,y=h/2
+ c.drawImage(photo,x-s*m.x_px,y-s*m.y_px,photo.width*s,photo.height*s)
+ function ring(a,b,col,r){c.beginPath();c.arc(a,b,r,0,2*Math.PI);c.lineWidth=2.4;c.strokeStyle=col;c.stroke()}
+ const dx=m.ellipse_x_px-m.x_px,dy=m.ellipse_y_px-m.y_px
+ ring(x+s*dx,y+s*dy,'#ff8664',6);c.strokeStyle='#02e5c8';c.lineWidth=2.1;c.beginPath();c.moveTo(x-7,y);c.lineTo(x+7,y);c.moveTo(x,y-7);c.lineTo(x,y+7);c.stroke()
+ $('difference').textContent='ID '+selected+' · 轴比 '+m.true_ratio.toFixed(2)+' · 两中心相距 '+Math.hypot(dx,dy).toFixed(3)+' px'
+ $('error').textContent='相对真值的误差  '+m.before_px.toFixed(3)+' → '+m.after_px.toFixed(3)+' px'
+}
+function show(id){selected=id;pick.value=id;draw();inspect()}
+for(let d of D)pick.add(new Option('ID '+d.id,d.id))
+pick.onchange=()=>show(+pick.value)
+$('label').onchange=$('cams').onchange=draw
+$('reset').onclick=()=>{yaw=.34;tilt=.47;$('cams').checked=false;$('label').checked=true;show(41)}
+let start=null
+world.onpointerdown=e=>{start=[e.clientX,e.clientY,yaw,tilt];world.setPointerCapture(e.pointerId)}
+world.onpointermove=e=>{if(!start)return;yaw=start[2]+(e.clientX-start[0])*.009;tilt=Math.max(-1.35,Math.min(1.54,start[3]+(e.clientY-start[1])*.009));draw()}
+world.onpointerup=e=>{if(start&&Math.hypot(start[0]-e.clientX,start[1]-e.clientY)<5){let h=hits.map(v=>[Math.hypot(v.x-e.offsetX,v.y-e.offsetY),v.id]).sort((a,b)=>a[0]-b[0])[0];if(h[0]<20)show(h[1])}start=null}
+world.onpointercancel=()=>start=null
+window.onresize=()=>show(selected);show(selected)
+photo.onload=inspect;photo.src='data:image/png;base64,@@PHOTO@@'
+</script></html>
