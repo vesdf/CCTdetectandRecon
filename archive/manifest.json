@@ -1,0 +1,224 @@
+{
+  "runs-results.zip": [
+    "20084059d7660a22e6a92c7b340294fe0f57e2b776308884d89d79e57b901db9",
+    [
+      "runs-results.zip"
+    ]
+  ],
+  "runs-full.zip": [
+    "9d53bfb11f7c963f318ea14798ff748dc61fba5ad55e1a73cfcd58e6491b86d2",
+    [
+      "runs-full.zip"
+    ]
+  ],
+  "CCT-main.zip": [
+    "f06188f8de93bcffa710f53cece37fc2ceb7353039ffbd987950074a29ba2ddb",
+    [
+      "CCT-main.zip"
+    ]
+  ],
+  "CCT-5x5.png": [
+    "839910b5804202855e71ae10e01f5b6a8ed24d5fe3eb5526334a8731550d6ed4",
+    [
+      "CCT-5x5.png"
+    ]
+  ],
+  "CCT-5x5.svg": [
+    "e683fb59e2c0a7813b9288ceb3bcf033dcd2004c6b596cd83e450d95fe02daf4",
+    [
+      "CCT-5x5.svg"
+    ]
+  ],
+  "CCT-Boards.glb": [
+    "8724b44f60a24cb3ca6fde39c15a194e951e657de2cbdc1a946bda5154f50d13",
+    [
+      "CCT-Boards.glb"
+    ]
+  ],
+  "CCT-Boards.png": [
+    "671efd851808443f4c283701d54a92f927ccc771d3952ea5c9cbc7f4eabebb6f",
+    [
+      "CCT-Boards.png"
+    ]
+  ],
+  "CCT-Boards.zip": [
+    "88959e43638b12213aabf1b37cd76633c4c274b0a3e8fd7879e1b43a7fef85de",
+    [
+      "CCT-Boards.zip"
+    ]
+  ],
+  "CCT-Expanded-Colab.ipynb": [
+    "ca39a7ca3d69063d59a37c206e7a5509f9a6e99afe58cbc640847491fd2d9bf3",
+    [
+      "CCT-Expanded-Colab.ipynb"
+    ]
+  ],
+  "CCT-Expanded.zip": [
+    "9cd7b0bae66488c6935464fc5e32c68aa9cf2559c1eecca41d49029d927ca74c",
+    [
+      "CCT-Expanded.zip.001",
+      "CCT-Expanded.zip.002",
+      "CCT-Expanded.zip.003",
+      "CCT-Expanded.zip.004",
+      "CCT-Expanded.zip.005",
+      "CCT-Expanded.zip.006",
+      "CCT-Expanded.zip.007",
+      "CCT-Expanded.zip.008",
+      "CCT-Expanded.zip.009",
+      "CCT-Expanded.zip.010",
+      "CCT-Expanded.zip.011",
+      "CCT-Expanded.zip.012",
+      "CCT-Expanded.zip.013",
+      "CCT-Expanded.zip.014",
+      "CCT-Expanded.zip.015",
+      "CCT-Expanded.zip.016",
+      "CCT-Expanded.zip.017"
+    ]
+  ],
+  "CCT-H40.zip": [
+    "bc60a476feda87b19666c5bc5fbcec89d7087ac0cc4e103e2ebd2e8a881e122c",
+    [
+      "CCT-H40.zip"
+    ]
+  ],
+  "CCT-Level-20.zip": [
+    "e19ef0e5d1751af4182d57f9e95ddb6fd6438e9bd5e91c9fdf095d5ff5f6c574",
+    [
+      "CCT-Level-20.zip"
+    ]
+  ],
+  "CCT-Level-cameras.json": [
+    "d53e407475e8ea8c1927621795b1d908bd9cd3dea240d89c0460eae49c2d9569",
+    [
+      "CCT-Level-cameras.json"
+    ]
+  ],
+  "CCT-Level-ellipses.csv": [
+    "13a386da2b32f737d2c56ad06c44ec3e0cc8a8f402c3b7f8e261e5d169654081",
+    [
+      "CCT-Level-ellipses.csv"
+    ]
+  ],
+  "CCT-Level-vector.zip": [
+    "723282c63d5aaafad3f83ba2944185f5774f3bf2c417f65ba36d20b4b1322381",
+    [
+      "CCT-Level-vector.zip"
+    ]
+  ],
+  "CCT-Pose.zip": [
+    "256b9c264fba6cb005e75fc677140f2e44b8e361ac6c5c397c825aab66f56ef0",
+    [
+      "CCT-Pose.zip.001",
+      "CCT-Pose.zip.002"
+    ]
+  ],
+  "CCT-ROI-12000.zip": [
+    "b71647c940bcf7fed690dee13fddd63414cdc2011c9d68f925d8985be7a77a04",
+    [
+      "CCT-ROI-12000.zip.001",
+      "CCT-ROI-12000.zip.002",
+      "CCT-ROI-12000.zip.003",
+      "CCT-ROI-12000.zip.004",
+      "CCT-ROI-12000.zip.005",
+      "CCT-ROI-12000.zip.006"
+    ]
+  ],
+  "CCT-Ratio-20.zip": [
+    "bf764406e7c077ac58f11579a3ce85a368774f012692cc2fda814d157166c072",
+    [
+      "CCT-Ratio-20.zip"
+    ]
+  ],
+  "CCT-Ratio-cameras.json": [
+    "ef6a61a77a1748494f954f0d5c505ac7df90ef946f2a9e51176ede6d4fa2aa77",
+    [
+      "CCT-Ratio-cameras.json"
+    ]
+  ],
+  "CCT-Ratio-ellipses.csv": [
+    "ef9fee20ecc2eb28693239d9a6644c89f27c530899dea4c44fd13af5c5b25f72",
+    [
+      "CCT-Ratio-ellipses.csv"
+    ]
+  ],
+  "CCT-Ratio-vector.zip": [
+    "76065107ae0e47e3e6f903cabae235dea3c538502c05fc08b4a9e0394bc6ba86",
+    [
+      "CCT-Ratio-vector.zip"
+    ]
+  ],
+  "CCT-Reconstruction.zip": [
+    "eb89b2bdd23901aae613c54d03d6dbddb50f0f085fb6904e7ece5aaef20dd505",
+    [
+      "CCT-Reconstruction.zip"
+    ]
+  ],
+  "CCT-Single-Code.zip": [
+    "fd233113296d08326c9acd5d250fe9c0a7de255a363266e39e24c26532c6ead0",
+    [
+      "CCT-Single-Code.zip"
+    ]
+  ],
+  "CCT-Single.zip": [
+    "7d22f68b8280b5bcf28666d1838ce5ae0c1a3c898d60d60a709da2e45817c2e8",
+    [
+      "CCT-Single.zip.001",
+      "CCT-Single.zip.002"
+    ]
+  ],
+  "CCT-Source.zip": [
+    "4a0587e1dac240e2236423672ca97abfca4a759e6a27b6534be2305924780116",
+    [
+      "CCT-Source.zip"
+    ]
+  ],
+  "CCT-Windows.zip": [
+    "f06188f8de93bcffa710f53cece37fc2ceb7353039ffbd987950074a29ba2ddb",
+    [
+      "CCT-Windows.zip"
+    ]
+  ],
+  "Calibration-20-PNG.zip": [
+    "d9c987acab36513683dd178724ed81d1a09ced65ae48f06a8ef7a33b9bdbd752",
+    [
+      "Calibration-20-PNG.zip.001",
+      "Calibration-20-PNG.zip.002"
+    ]
+  ],
+  "Calibration-20-SVG.zip": [
+    "ead2224c55c6f5073a00bb4ab2c891416375ea9c7de308b425dd2a8e442b6820",
+    [
+      "Calibration-20-SVG.zip"
+    ]
+  ],
+  "Calibration-5x5.png": [
+    "8df8b2420e0e8bb7eb72c7d405c70f9f10cba8fe208a7f8ca5c0fc3f02f0b4b0",
+    [
+      "Calibration-5x5.png"
+    ]
+  ],
+  "Calibration-cameras.json": [
+    "9446c5053d37563706eb0963e1382881b17dc97c3d2975a7cbabca2e8e11f8b0",
+    [
+      "Calibration-cameras.json"
+    ]
+  ],
+  "Calibration-clean.png": [
+    "6a2747da5d768d09ff2ce094b50418bd6fee79ea55b11d256ffece0eaa9ea9d5",
+    [
+      "Calibration-clean.png"
+    ]
+  ],
+  "Calibration-overview.jpg": [
+    "70dd6be9aa58c4f946cfa79c40ff43addd08f943af8a9731c1445adc34988f60",
+    [
+      "Calibration-overview.jpg"
+    ]
+  ],
+  "Sync-CCT.ps1": [
+    "b313f7754e2b479e8c74704959473f3227307044d68d97ba99b88a34ee7f7fb3",
+    [
+      "Sync-CCT.ps1"
+    ]
+  ]
+}
