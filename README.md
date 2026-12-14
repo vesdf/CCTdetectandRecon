@@ -6,9 +6,27 @@
 
 ![四块板面及其三维位置](docs/boards.png)
 
+## 模型与数据下载
+
+[全图 best.pt](models/full/best.pt) · [单码 best.pt](models/roi/best.pt) · [完整权重与日志](archive/runs-results.zip) · [40 张图评测](evaluation40/CCT-40-evaluation.zip) · [数据目录和合并说明](archive/README.md)
+
+[下载整个归档分支](https://github.com/vesdf/CCTdetectandRecon/archive/refs/heads/cct-archive-20261213.zip)。解压后执行 `python archive/restore.py`，合并大文件并核对 SHA256。推理权重分别位于 models/full 和 models/roi。所有权重均来自本次 Colab T4 训练，完整日志包和早期试跑文件请按归档说明区分。
+
+### Level 和 Ratio 共 40 张合成图
+
+每张 3840 × 2560。全图检测匹配 976/1000 个 CCT，Level 为 500/500，Ratio 为 476/500。下表为像素 RMSE，单码外推 24 个圆心，多码选 9 个位置拟合并留出 16 个。
+
+| 方法 | 圆心 | 固定序号交点 | 单码 H | 多码 H |
+|---|---:|---:|---:|---:|
+| 全图 | 4.155 | 5.190 | 47.247（40/40） | 2.486（38/40） |
+| 全图加单码 | 1.682 | 15.289 | 22.374（40/40） | 0.821（40/40） |
+| 图像几何细化 | 0.056 | 0.120 | 3.231（40/40） | 0.017（40/40） |
+
+图像几何细化的圆心和交点只统计中央 25 号码，多码使用额外的局部黑心搜索。H 仅使用 CCT 设计和图像观测。已知 ID 真值框关联与灰度匹配指定 25 号码得到的网络单码外推相同，尚未测试任意码字解码。33 号码存在半圈对称，利用 25 号码辅助消除方向歧义后，两阶段交点 RMSE 降至 2.732 px。详见[测量说明](evaluation40/README.md)。
+
 ## 训练与单码实验
 
-- [两阶段 YOLO11-Pose](training/README.md) 提供 2,640 张合成图的生成与校验、12,000 张单码裁块、训练和测试。直接上传 [Colab 笔记本](training/CCT-Expanded-Colab.ipynb) 或在有 CUDA 的环境中进入 training 并运行 `python pipeline.py`。原图与训练权重不纳入 Git。
+- [两阶段 YOLO11-Pose](training/README.md) 提供 2,640 张合成图的生成与校验、12,000 张单码裁块、训练和测试。直接上传 [Colab 笔记本](training/CCT-Expanded-Colab.ipynb) 或在有 CUDA 的环境中进入 training 并运行 `python pipeline.py`。本归档额外包含原图和训练权重。
 - [单个 CCT 的单应矩阵实验](single/README.md) 使用中央码的 20 个交点外推其他 24 个圆心。
 - [原 40 张图的对照实验](pose40/README.md) 提供标签转换程序与 CPU 短训记录。
 
